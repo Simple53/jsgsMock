@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jsgsMock-v50';
+const CACHE_NAME = 'jsgsMock-v51';
 const ASSETS = [
   './',
   './index.html',

@@ -29,11 +29,14 @@ import androidx.webkit.WebViewAssetLoader;
 import org.json.JSONObject;
 
 import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends AppCompatActivity {
@@ -76,7 +79,7 @@ public class MainActivity extends AppCompatActivity {
                 try {
                     return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
                 } catch (Exception e) {
-                    return "1.4.6";
+                    return "1.5.1";
                 }
             }
 
@@ -88,6 +91,94 @@ public class MainActivity extends AppCompatActivity {
                     startActivity(intent);
                 } catch (Exception e) {
                     runOnUiThread(() -> Toast.makeText(MainActivity.this, "启动下载失败: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                }
+            }
+
+            /**
+             * 每日自动缓存：原子写入固定文件名 jsgsMock_daily_backup.json，默认覆盖前一天进度文件
+             */
+            @android.webkit.JavascriptInterface
+            public String saveDailyBackupFile(String jsonContent, String dateStr) {
+                if (jsonContent == null || jsonContent.trim().isEmpty()) {
+                    return "ERR:empty";
+                }
+                try {
+                    File baseDir = getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
+                    if (baseDir == null) {
+                        baseDir = getFilesDir();
+                    }
+                    if (!baseDir.exists()) {
+                        baseDir.mkdirs();
+                    }
+                    File target = new File(baseDir, "jsgsMock_daily_backup.json");
+                    File tmp = new File(baseDir, "jsgsMock_daily_backup.json.tmp");
+                    try (FileOutputStream fos = new FileOutputStream(tmp, false)) {
+                        fos.write(jsonContent.getBytes(StandardCharsets.UTF_8));
+                        fos.flush();
+                    }
+                    if (target.exists()) {
+                        target.delete();
+                    }
+                    if (!tmp.renameTo(target)) {
+                        try (FileOutputStream fos = new FileOutputStream(target, false)) {
+                            fos.write(jsonContent.getBytes(StandardCharsets.UTF_8));
+                            fos.flush();
+                        }
+                        if (tmp.exists()) tmp.delete();
+                    }
+                    return "OK:" + target.getAbsolutePath();
+                } catch (Exception e) {
+                    return "ERR:" + (e.getMessage() != null ? e.getMessage() : "io_error");
+                }
+            }
+
+            /**
+             * 读取每日自动缓存进度文件内容
+             */
+            @android.webkit.JavascriptInterface
+            public String readDailyBackupFile() {
+                try {
+                    File baseDir = getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
+                    if (baseDir == null) {
+                        baseDir = getFilesDir();
+                    }
+                    File target = new File(baseDir, "jsgsMock_daily_backup.json");
+                    if (!target.exists() || !target.isFile()) {
+                        return "";
+                    }
+                    try (FileInputStream fis = new FileInputStream(target);
+                         ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = fis.read(buf)) != -1) {
+                            bos.write(buf, 0, n);
+                        }
+                        return bos.toString("UTF-8");
+                    }
+                } catch (Exception e) {
+                    return "";
+                }
+            }
+
+            /**
+             * 获取每日自动缓存文件元信息
+             */
+            @android.webkit.JavascriptInterface
+            public String getDailyBackupMeta() {
+                try {
+                    File baseDir = getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
+                    if (baseDir == null) {
+                        baseDir = getFilesDir();
+                    }
+                    File target = new File(baseDir, "jsgsMock_daily_backup.json");
+                    JSONObject obj = new JSONObject();
+                    obj.put("exists", target.exists() && target.isFile());
+                    obj.put("path", target.getAbsolutePath());
+                    obj.put("size", target.exists() ? target.length() : 0);
+                    obj.put("lastModified", target.exists() ? target.lastModified() : 0);
+                    return obj.toString();
+                } catch (Exception e) {
+                    return "{}";
                 }
             }
 

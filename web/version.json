@@ -1,14 +1,14 @@
 {
-  "version": "1.5.0",
-  "versionCode": 26,
-  "title": "jsgsMock v1.5.0 - 全量题库联网校准与 App 端内一键更新",
-  "releaseDate": "2026-11-25",
+  "version": "1.5.1",
+  "versionCode": 27,
+  "title": "jsgsMock v1.5.1 - 新一轮重刷、空白模考、错题收藏艾宾浩斯模式与每日自动缓存",
+  "releaseDate": "2026-12-07",
   "changelog": [
-    "全量 2,200 题（2026官网新版 + 历年题库）完成逐题联网权威核验，修正 61 处解析与答案矛盾及 113 处法条引错/不全问题",
-    "针对 20 道与权威资料存在口径差异的题目保留官方标准答案并在解析末尾统一附加【存疑提示】",
-    "新增 App 联网更新推送与 Android 端内一键下载、进度条及自动调起安装器功能，同步修复 iOS 外链跳转与离线新版题库加载",
-    "支持 Web/PWA、Android、iOS 及桌面端多源实时版本检测"
+    "新增「新一轮重刷」功能：支持从头重新计算全库或单科进度，同时完整保留历史综合与分科正确率、错题本、收藏夹及打卡记录",
+    "修复模考卷子残留历史作答选项的问题：新建与重做模考卷均 100% 空白独立作答，不再受普通刷题记录影响",
+    "重构错题与收藏板块：艾宾浩斯抗遗忘升级为复习模式，同时支持「全部错题」和「我的收藏」分科卡片复习、自选题量（10/15/20/30/50/全部）及断点续练",
+    "新增每日自动缓存保护：默认覆盖前一天进度文件（支持 Android 本地文件 + 浏览器 IndexedDB/OPFS 双重持久化），并在记录异常清空时支持一键恢复"
   ],
-  "downloadUrl": "https://github.com/Simple53/jsgsMock/releases/download/v1.5.0/jsgsMock-v1.5.0.apk",
-  "acceleratedDownloadUrl": "https://mirror.ghproxy.com/https://github.com/Simple53/jsgsMock/releases/download/v1.5.0/jsgsMock-v1.5.0.apk"
+  "downloadUrl": "https://github.com/Simple53/jsgsMock/releases/download/v1.5.1/jsgsMock-v1.5.1.apk",
+  "acceleratedDownloadUrl": "https://mirror.ghproxy.com/https://github.com/Simple53/jsgsMock/releases/download/v1.5.1/jsgsMock-v1.5.1.apk"
 }
