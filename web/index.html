@@ -376,21 +376,28 @@
 
     /* 自定义刷题按钮 */
     .custom-fab-wrap {
-      padding: 16px 20px;
+      padding: 14px 16px;
       display: flex;
+      gap: 10px;
+      flex-wrap: nowrap;
       justify-content: center;
+      align-items: center;
     }
     .custom-fab-btn {
+      flex: 1;
+      min-width: 0;
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      gap: 6px;
       background: #ffffff;
       border: 1.5px solid var(--border);
       color: var(--text-main);
-      padding: 10px 22px;
+      padding: 10px 10px;
       border-radius: 24px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
+      white-space: nowrap;
       cursor: pointer;
     }
     .custom-fab-btn:active {
@@ -2875,22 +2882,16 @@
         <span class="capsule-item" onclick="filterCategory('law', this)">法律法规与师德</span>
       </nav>
 
-      <!-- 刷题轮次与历史正确率概览条 -->
-      <div id="homeRoundSummaryBar" style="display:none;margin:0 20px 10px;padding:9px 14px;background:var(--primary-light);border:1px solid var(--primary-border);border-radius:10px;font-size:12px;color:var(--text-main);align-items:center;justify-content:space-between;gap:8px;">
-        <div id="homeRoundSummaryText" style="line-height:1.45;"></div>
-        <button type="button" class="text-name-btn" style="padding:3px 10px;font-size:11.5px;color:var(--primary);border-color:var(--primary-border);white-space:nowrap;flex-shrink:0;" onclick="openNewRoundModal()">开启新一轮</button>
-      </div>
-
       <div class="subject-list" id="subjectListContainer"></div>
 
-      <div class="custom-fab-wrap" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-        <button class="custom-fab-btn" onclick="openStartQuizModal(null)">
-          <svg class="svg-icon" viewBox="0 0 24 24" style="width:16px;height:16px;color:var(--primary);"><use href="#icon-gear"/></svg>
-          <span>自定义刷题设置</span>
+      <div class="custom-fab-wrap">
+        <button class="custom-fab-btn" id="btnHomeCustomQuiz" onclick="openStartQuizModal(null)">
+          <svg class="svg-icon" viewBox="0 0 24 24" style="width:15px;height:15px;color:var(--primary);flex-shrink:0;"><use href="#icon-gear"/></svg>
+          <span>自定义刷题</span>
           <span style="color:var(--text-muted);font-size:12px;">›</span>
         </button>
         <button class="custom-fab-btn" id="btnHomeNewRound" onclick="openNewRoundModal()">
-          <svg class="svg-icon" viewBox="0 0 24 24" style="width:15px;height:15px;color:var(--primary);"><use href="#icon-refresh"/></svg>
+          <svg class="svg-icon" viewBox="0 0 24 24" style="width:15px;height:15px;color:var(--primary);flex-shrink:0;"><use href="#icon-refresh"/></svg>
           <span>开启新一轮重刷</span>
           <span style="color:var(--text-muted);font-size:12px;">›</span>
         </button>
@@ -3171,9 +3172,10 @@
               <button class="bottom-btn primary" id="btnStartAllWrongDirect" style="padding:7px 14px;font-size:12.5px;white-space:nowrap;" onclick="startWrongOrFavQuiz('all', 'all', false)">全科开始练习</button>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);">
-              <div style="display:flex;align-items:center;gap:6px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">做题模式：</span>
                 <button type="button" class="count-pill active" id="btnWrongModeNormal" style="padding:3px 10px;font-size:11.5px;" onclick="setWrongReviewMode('all', 'normal')">普通复习</button>
+                <button type="button" class="count-pill" id="btnWrongModeErrorRate" style="padding:3px 10px;font-size:11.5px;" onclick="setWrongReviewMode('all', 'errorRate')">错误率优先</button>
                 <button type="button" class="count-pill" id="btnWrongModeEbbinghaus" style="padding:3px 10px;font-size:11.5px;" onclick="setWrongReviewMode('all', 'ebbinghaus')">艾宾浩斯抗遗忘</button>
               </div>
             </div>
@@ -3899,13 +3901,13 @@
         <svg viewBox="0 0 24 24"><use href="#icon-book"/></svg>
         <span>首页</span>
       </button>
-      <button class="tabbar-item" id="tabBtnVideo" onclick="switchBottomTab('video')">
-        <svg viewBox="0 0 24 24"><use href="#icon-play"/></svg>
-        <span>视频</span>
-      </button>
       <button class="tabbar-item" id="tabBtnWrong" onclick="switchBottomTab('wrong')">
         <svg viewBox="0 0 24 24"><use href="#icon-wrong-book"/></svg>
         <span>错题本</span>
+      </button>
+      <button class="tabbar-item" id="tabBtnVideo" onclick="switchBottomTab('video')">
+        <svg viewBox="0 0 24 24"><use href="#icon-play"/></svg>
+        <span>视频</span>
       </button>
       <button class="tabbar-item" id="tabBtnExam" onclick="switchBottomTab('exam')">
         <svg viewBox="0 0 24 24"><use href="#icon-exam"/></svg>
@@ -4524,6 +4526,7 @@
       favorites: [],
       ebbinghausWrong: {},
       ebbinghausFav: {},
+      questionStats: {},
       savedExams: [],
       historicalStats: {},
       unfinishedWrongSessions: {},
@@ -4743,6 +4746,7 @@
       if (!userStore.unfinishedSessions) userStore.unfinishedSessions = {};
       if (!userStore.unfinishedWrongSessions) userStore.unfinishedWrongSessions = {};
       if (!userStore.ebbinghausFav) userStore.ebbinghausFav = {};
+      if (!userStore.questionStats) userStore.questionStats = {};
       if (!userStore.historicalStats) userStore.historicalStats = {};
       if (!userStore.customTextbooks) userStore.customTextbooks = [];
       if (!userStore.doubtQuestions) userStore.doubtQuestions = {};
@@ -5302,6 +5306,15 @@
           }
         }
       }
+      if (remote.questionStats && typeof remote.questionStats === 'object') {
+        if (!userStore.questionStats) userStore.questionStats = {};
+        for (const [k, rSt] of Object.entries(remote.questionStats)) {
+          const lSt = userStore.questionStats[k];
+          if (!lSt || (rSt.attempts || 0) > (lSt.attempts || 0)) {
+            userStore.questionStats[k] = rSt;
+          }
+        }
+      }
 
       saveUserStore(true);
       renderSubjectList();
@@ -5734,6 +5747,7 @@
         wrongBook: userStore.wrongBook || {},
         ebbinghausWrong: userStore.ebbinghausWrong || {},
         ebbinghausFav: userStore.ebbinghausFav || {},
+        questionStats: userStore.questionStats || {},
         historicalStats: userStore.historicalStats || {},
         checkin: userStore.checkin || {},
         dailyActivity: userStore.dailyActivity || {},
@@ -9270,34 +9284,6 @@
         return;
       }
 
-      const hist = getBankHistoricalStats();
-      let bankTotalQs = 0, bankDoneQs = 0, bankCorQs = 0;
-      subjects.forEach(s => {
-        const st = getSubjectCurrentRoundStats(s);
-        bankTotalQs += st.total;
-        bankDoneQs += st.answered;
-        bankCorQs += st.correct;
-      });
-
-      // 更新顶部轮次与历史正确率概览条
-      const roundBar = document.getElementById("homeRoundSummaryBar");
-      const roundText = document.getElementById("homeRoundSummaryText");
-      if (roundBar && roundText) {
-        const showBar = (hist.currentRound > 1) || (hist.totalAnswered > 0) || (bankTotalQs > 0 && bankDoneQs >= bankTotalQs);
-        if (showBar) {
-          const histAcc = hist.totalAnswered > 0 ? Math.round((hist.totalCorrect / hist.totalAnswered) * 100) : 0;
-          const curAcc = bankDoneQs > 0 ? Math.round((bankCorQs / bankDoneQs) * 100) : 0;
-          let parts = [`<strong>第 ${hist.currentRound} 轮</strong> · 本轮 ${bankDoneQs}/${bankTotalQs} 题`];
-          if (bankDoneQs > 0) parts.push(`本轮正确率 ${curAcc}%`);
-          if (hist.totalAnswered > 0) parts.push(`<strong style="color:var(--primary);">历史正确率 ${histAcc}%</strong>（累计 ${hist.totalAnswered} 题）`);
-          else if (bankTotalQs > 0 && bankDoneQs >= bankTotalQs) parts.push(`本轮已全部刷完！`);
-          roundText.innerHTML = parts.join(' · ');
-          roundBar.style.display = 'flex';
-        } else {
-          roundBar.style.display = 'none';
-        }
-      }
-
       subjects.forEach((sub) => {
         if (filter === 'theory' && !sub.includes("学") && !sub.includes("论述")) return;
         if (filter === 'law' && !sub.includes("道德") && !sub.includes("法规")) return;
@@ -9344,10 +9330,6 @@
         }
 
         const newQuestionsCount = qList.filter(q => q.isNew || q.isAnswerUpdated).length;
-        const subHist = hist.bySubject && hist.bySubject[sub];
-        const histHtml = (subHist && subHist.answered > 0)
-          ? `<span style="font-size:11px;color:var(--primary);font-weight:700;margin-left:6px;">历史正确率 ${Math.round((subHist.correct / subHist.answered) * 100)}%</span>`
-          : '';
         const curAccHtml = answeredCount > 0
           ? `<span style="font-size:11px;color:var(--text-muted);margin-left:4px;">(${Math.round((correctCount / answeredCount) * 100)}%)</span>`
           : '';
@@ -9364,7 +9346,7 @@
               </div>
               <div class="sub-meta-row" style="flex-wrap:wrap;">
                 <div class="stars-group">${starsHtml}</div>
-                <span class="sub-progress-count">${answeredCount}/${total}${curAccHtml}${histHtml}</span>
+                <span class="sub-progress-count">${answeredCount}/${total}${curAccHtml}</span>
               </div>
             </div>
           </div>
@@ -10183,6 +10165,39 @@
       renderCurrentQuestion();
     }
 
+    // 单题累计作答与错误率统计（跨轮次保留，支持高错误率优先刷题 & 防止艾宾浩斯抽到刚做过的题）
+    function recordQuestionAttempt(qKey, isCorrect, now = Date.now()) {
+      if (!qKey) return;
+      if (!userStore.questionStats || typeof userStore.questionStats !== 'object') {
+        userStore.questionStats = {};
+      }
+      const st = userStore.questionStats[qKey] || { attempts: 0, wrongs: 0, lastAnsweredAt: 0, lastWrongAt: 0 };
+      st.attempts = (st.attempts || 0) + 1;
+      st.lastAnsweredAt = now;
+      if (!isCorrect) {
+        st.wrongs = (st.wrongs || 0) + 1;
+        st.lastWrongAt = now;
+      }
+      userStore.questionStats[qKey] = st;
+    }
+
+    function getQuestionErrorMetrics(q) {
+      const qKey = getQKey(q);
+      const st = userStore.questionStats && userStore.questionStats[qKey];
+      const eb = userStore.ebbinghausWrong && userStore.ebbinghausWrong[qKey];
+      const ans = userStore.answers && userStore.answers[qKey];
+      let attempts = st?.attempts || 0;
+      let wrongs = st?.wrongs || 0;
+      let lastWrongAt = st?.lastWrongAt || (eb?.firstWrongAt || 0);
+      if (attempts === 0) {
+        const hasWrong = !!eb || !!(ans && !ans.isCorrect);
+        wrongs = hasWrong ? 1 : 0;
+        attempts = Math.max(wrongs, (eb?.reviewCount || 0) + wrongs, ans ? 1 : 0);
+      }
+      const errorRate = attempts > 0 ? (wrongs / attempts) : 0;
+      return { attempts, wrongs, errorRate, lastWrongAt };
+    }
+
     // 多选题确认提交本题答案
     function submitMultiAnswer() {
       const q = activeQuestions[currentQuizIndex];
@@ -10206,10 +10221,12 @@
       const chosen = Array.from(currentMultiSelection).sort().join('');
       const standardAns = (q.answer || '').split('').sort().join('');
       const isCorrect = (chosen === standardAns);
+      const now = Date.now();
+      recordQuestionAttempt(qKey, isCorrect, now);
 
       if (isMockExam) {
         if (!activeExam.userAnswers) activeExam.userAnswers = {};
-        activeExam.userAnswers[qKey] = { chosen, isCorrect, time: Date.now() };
+        activeExam.userAnswers[qKey] = { chosen, isCorrect, time: now };
         activeExam.currentQuizIndex = currentQuizIndex;
         activeExam.timerSeconds = timerSeconds;
         saveUserStore();
@@ -10220,24 +10237,35 @@
       }
 
       if (isWrongSession) {
-        wrongSessionAnswers[qKey] = { chosen, isCorrect, time: Date.now() };
+        wrongSessionAnswers[qKey] = { chosen, isCorrect, time: now };
         wrongSessionRevealed[qKey] = true;
+        // 同步更新最近复习时间，避免艾宾浩斯模式重复推送刚做过的题
+        if (currentWrongSessionKind === 'fav') {
+          if (!userStore.ebbinghausFav) userStore.ebbinghausFav = {};
+          if (!userStore.ebbinghausFav[qKey]) userStore.ebbinghausFav[qKey] = { firstWrongAt: now, lastReviewAt: now, reviewCount: 0 };
+          else userStore.ebbinghausFav[qKey].lastReviewAt = now;
+        } else {
+          if (!userStore.ebbinghausWrong) userStore.ebbinghausWrong = {};
+          if (!userStore.ebbinghausWrong[qKey]) userStore.ebbinghausWrong[qKey] = { firstWrongAt: now, lastReviewAt: now, reviewCount: 0 };
+          else userStore.ebbinghausWrong[qKey].lastReviewAt = now;
+        }
         saveWrongSessionProgress();
       } else {
         if (isStudyMode) {
           studySessionAnswered[qKey] = true;
         } else {
-          practiceExamAnswers[qKey] = { chosen, isCorrect, time: Date.now() };
+          practiceExamAnswers[qKey] = { chosen, isCorrect, time: now };
         }
-        userStore.answers[qKey] = { chosen, isCorrect, time: Date.now() };
+        userStore.answers[qKey] = { chosen, isCorrect, time: now };
         if (!isCorrect) {
-          const now = Date.now();
           if (!userStore.ebbinghausWrong[qKey]) {
             userStore.ebbinghausWrong[qKey] = { firstWrongAt: now, lastReviewAt: now, reviewCount: 0 };
           } else {
             userStore.ebbinghausWrong[qKey].lastReviewAt = now;
-            userStore.ebbinghausWrong[qKey].reviewCount += 1;
+            userStore.ebbinghausWrong[qKey].reviewCount = 0;
           }
+        } else if (userStore.ebbinghausWrong[qKey]) {
+          userStore.ebbinghausWrong[qKey].lastReviewAt = now;
         }
       }
       recordDailyQuestionAnswered();
@@ -10252,12 +10280,14 @@
       const isMockExam = !!activeExam;
       const isWrongSession = (!isMockExam && (isWrongPracticeActive || currentSubject === '错题复习' || currentSubject === '我的收藏'));
       const isStudyMode = (!isMockExam && appConfig.quizMode === 'study');
+      const now = Date.now();
 
       if (isMockExam) {
         if (isExamSubmitted) return;
         const isCorrect = (ans === q.answer);
+        recordQuestionAttempt(qKey, isCorrect, now);
         if (!activeExam.userAnswers) activeExam.userAnswers = {};
-        activeExam.userAnswers[qKey] = { chosen: ans, isCorrect, time: Date.now() };
+        activeExam.userAnswers[qKey] = { chosen: ans, isCorrect, time: now };
         activeExam.currentQuizIndex = currentQuizIndex;
         activeExam.timerSeconds = timerSeconds;
         saveUserStore();
@@ -10269,8 +10299,19 @@
       if (isWrongSession) {
         if (wrongSessionAnswers[qKey]) return;
         const isCorrect = (ans === q.answer);
-        wrongSessionAnswers[qKey] = { chosen: ans, isCorrect, time: Date.now() };
+        recordQuestionAttempt(qKey, isCorrect, now);
+        wrongSessionAnswers[qKey] = { chosen: ans, isCorrect, time: now };
         wrongSessionRevealed[qKey] = true;
+        // 同步更新最近复习时间，避免艾宾浩斯模式重复推送刚做过的题
+        if (currentWrongSessionKind === 'fav') {
+          if (!userStore.ebbinghausFav) userStore.ebbinghausFav = {};
+          if (!userStore.ebbinghausFav[qKey]) userStore.ebbinghausFav[qKey] = { firstWrongAt: now, lastReviewAt: now, reviewCount: 0 };
+          else userStore.ebbinghausFav[qKey].lastReviewAt = now;
+        } else {
+          if (!userStore.ebbinghausWrong) userStore.ebbinghausWrong = {};
+          if (!userStore.ebbinghausWrong[qKey]) userStore.ebbinghausWrong[qKey] = { firstWrongAt: now, lastReviewAt: now, reviewCount: 0 };
+          else userStore.ebbinghausWrong[qKey].lastReviewAt = now;
+        }
         saveWrongSessionProgress();
         recordDailyQuestionAnswered();
         renderCurrentQuestion();
@@ -10283,19 +10324,21 @@
       }
 
       const isCorrect = (ans === q.answer);
+      recordQuestionAttempt(qKey, isCorrect, now);
       if (!isStudyMode) {
-        practiceExamAnswers[qKey] = { chosen: ans, isCorrect, time: Date.now() };
+        practiceExamAnswers[qKey] = { chosen: ans, isCorrect, time: now };
       }
-      userStore.answers[qKey] = { chosen: ans, isCorrect, time: Date.now() };
+      userStore.answers[qKey] = { chosen: ans, isCorrect, time: now };
 
       if (!isCorrect) {
-        const now = Date.now();
         if (!userStore.ebbinghausWrong[qKey]) {
           userStore.ebbinghausWrong[qKey] = { firstWrongAt: now, lastReviewAt: now, reviewCount: 0 };
         } else {
           userStore.ebbinghausWrong[qKey].lastReviewAt = now;
-          userStore.ebbinghausWrong[qKey].reviewCount += 1;
+          userStore.ebbinghausWrong[qKey].reviewCount = 0;
         }
+      } else if (userStore.ebbinghausWrong[qKey]) {
+        userStore.ebbinghausWrong[qKey].lastReviewAt = now;
       }
 
       recordDailyQuestionAnswered();
@@ -12755,6 +12798,7 @@ ${optionsText}
       userStore.wrongBook = {};
       userStore.ebbinghausWrong = {};
       userStore.ebbinghausFav = {};
+      userStore.questionStats = {};
       userStore.historicalStats = {};
       userStore.favorites = [];
       userStore.progress = {};
@@ -12861,15 +12905,33 @@ ${optionsText}
     function resumeWrongSession(sessionKey) {
       const sess = userStore.unfinishedWrongSessions && userStore.unfinishedWrongSessions[sessionKey];
       if (!sess || !Array.isArray(sess.activeQuestions) || sess.activeQuestions.length === 0) return false;
+      const sessKind = sess.sessionKind || (sessionKey.startsWith('fav_') ? 'fav' : 'all');
+      const sessMode = sess.sessionMode || (sessionKey.includes('_ebbinghaus__') ? 'ebbinghaus' : (sessionKey.includes('_errorRate__') ? 'errorRate' : 'normal'));
+      let qs = sess.activeQuestions;
+      const savedAnswers = sess.wrongSessionAnswers || {};
+      // 艾宾浩斯续练保护：过滤掉暂停期间已在其他入口刚做过、不再到期的未作答题目
+      if (sessMode === 'ebbinghaus') {
+        const nowTs = Date.now();
+        qs = qs.filter(q => {
+          const k = getQKey(q);
+          if (savedAnswers[k]) return true;
+          return isQuestionEbbinghausDue(q, sessKind, nowTs);
+        });
+        const remainingUnanswered = qs.some(q => !savedAnswers[getQKey(q)]);
+        if (qs.length === 0 || !remainingUnanswered) {
+          clearWrongSessionProgress(sessionKey);
+          return false;
+        }
+      }
       isWrongPracticeActive = true;
       currentExamId = null;
       currentWrongSessionKey = sessionKey;
-      currentWrongSessionKind = sess.sessionKind || (sessionKey.startsWith('fav_') ? 'fav' : 'all');
-      currentWrongSessionMode = sess.sessionMode || (sessionKey.includes('_ebbinghaus__') ? 'ebbinghaus' : 'normal');
-      activeQuestions = sess.activeQuestions;
+      currentWrongSessionKind = sessKind;
+      currentWrongSessionMode = sessMode;
+      activeQuestions = qs;
       currentQuizIndex = Math.min(sess.currentQuizIndex || 0, activeQuestions.length - 1);
       timerSeconds = sess.timerSeconds || 0;
-      wrongSessionAnswers = sess.wrongSessionAnswers || {};
+      wrongSessionAnswers = savedAnswers;
       wrongSessionRevealed = sess.wrongSessionRevealed || {};
       currentSubject = sess.currentSubject || (currentWrongSessionKind === 'fav' ? "我的收藏" : "错题复习");
       appConfig.quizMode = 'study';
@@ -12894,16 +12956,43 @@ ${optionsText}
       return result;
     }
 
+    function getEbbinghausIntervalMs(reviewCount = 0) {
+      // 真实艾宾浩斯递增间隔：12小时 → 1天 → 2天 → 4天 → 7天
+      const hoursTable = [12, 24, 48, 96, 168];
+      const idx = Math.max(0, Math.min(hoursTable.length - 1, Number(reviewCount) || 0));
+      return hoursTable[idx] * 3600 * 1000;
+    }
+
+    function getQuestionLastPracticedAt(q, kind) {
+      const qKey = getQKey(q);
+      const eb = (kind === 'fav')
+        ? (userStore.ebbinghausFav && userStore.ebbinghausFav[qKey])
+        : (userStore.ebbinghausWrong && userStore.ebbinghausWrong[qKey]);
+      const ans = userStore.answers && userStore.answers[qKey];
+      const st = userStore.questionStats && userStore.questionStats[qKey];
+      return Math.max(
+        Number(eb?.lastReviewAt || 0),
+        Number(eb?.firstWrongAt || 0),
+        Number(ans?.time || ans?.timestamp || 0),
+        Number(st?.lastAnsweredAt || 0)
+      );
+    }
+
     function isQuestionEbbinghausDue(q, kind, nowTs = Date.now()) {
       const qKey = getQKey(q);
+      const eb = (kind === 'fav')
+        ? (userStore.ebbinghausFav && userStore.ebbinghausFav[qKey])
+        : (userStore.ebbinghausWrong && userStore.ebbinghausWrong[qKey]);
+      const lastTouchAt = getQuestionLastPracticedAt(q, kind);
+      const intervalMs = getEbbinghausIntervalMs(eb?.reviewCount || 0);
       if (kind === 'fav') {
-        const eb = userStore.ebbinghausFav && userStore.ebbinghausFav[qKey];
-        // 未进行过艾宾浩斯复习的新收藏题直接进入待复习队列；已复习过的需满 12 小时
-        if (!eb || !eb.lastReviewAt) return true;
-        return (nowTs - eb.lastReviewAt) >= 12 * 3600 * 1000;
+        // 全新收藏且近期未做过的题直接可练；若近期刚做过（无论普通刷题/模考/复习），均需等待抗遗忘冷却期满
+        if (lastTouchAt === 0) return true;
+        return (nowTs - lastTouchAt) >= intervalMs;
       } else {
-        const eb = userStore.ebbinghausWrong && userStore.ebbinghausWrong[qKey];
-        return !!(eb && (nowTs - (eb.lastReviewAt || 0)) >= 12 * 3600 * 1000);
+        if (!eb) return false;
+        if (lastTouchAt === 0) return true;
+        return (nowTs - lastTouchAt) >= intervalMs;
       }
     }
 
@@ -12922,6 +13011,7 @@ ${optionsText}
         ? (appConfig.favBatchSize !== undefined ? appConfig.favBatchSize : 20)
         : (appConfig.wrongBatchSize !== undefined ? appConfig.wrongBatchSize : 20);
       const isEbMode = (mode === 'ebbinghaus');
+      const isErrRateMode = (kind !== 'fav' && mode === 'errorRate');
 
       // 同步模式按钮与题量胶囊选中态
       if (kind === 'fav') {
@@ -12933,20 +13023,25 @@ ${optionsText}
         const desc = document.getElementById('favModeDescText');
         if (desc) {
           desc.textContent = isEbMode
-            ? '艾宾浩斯抗遗忘模式：按 12 小时抗遗忘周期筛选到期收藏，做题页开启记得/模糊/忘记反馈'
+            ? '艾宾浩斯抗遗忘模式：自动跳过近期刚做过的题，按递增周期（12h/1天/2天/4天/7天）筛选到期收藏'
             : '普通收藏复习模式：按科目自选题量自由复习全部已收藏题目';
         }
       } else {
-        document.getElementById('btnWrongModeNormal')?.classList.toggle('active', !isEbMode);
+        document.getElementById('btnWrongModeNormal')?.classList.toggle('active', mode === 'normal');
+        document.getElementById('btnWrongModeErrorRate')?.classList.toggle('active', isErrRateMode);
         document.getElementById('btnWrongModeEbbinghaus')?.classList.toggle('active', isEbMode);
         document.querySelectorAll('#wrongBatchPills .count-pill').forEach(btn => {
           btn.classList.toggle('active', Number(btn.getAttribute('data-batch')) === Number(batchSize));
         });
         const desc = document.getElementById('wrongModeDescText');
         if (desc) {
-          desc.textContent = isEbMode
-            ? '艾宾浩斯抗遗忘模式：筛选距上次答错/复习已满 12 小时的临界错题，开启记得/模糊/忘记周期调度'
-            : '普通错题复习模式：按科目自选题量自由刷全部累计错题';
+          if (isEbMode) {
+            desc.textContent = '艾宾浩斯抗遗忘模式：自动排除近期刚做过的题，按递增抗遗忘周期（12h/1天/2天/4天/7天）推送到期错题';
+          } else if (isErrRateMode) {
+            desc.textContent = '错误率优先模式：按历史错误率与反复答错次数从高到低排序，优先攻克总做错的高频顽固题';
+          } else {
+            desc.textContent = '普通错题复习模式：按科目自选题量自由刷全部累计错题';
+          }
         }
       }
 
@@ -12977,7 +13072,7 @@ ${optionsText}
       }
 
       if (isEbMode && targetPool.length === 0) {
-        container.innerHTML = `<div style="text-align:center;padding:30px;color:var(--correct);font-weight:700;">今日艾宾浩斯抗遗忘待复习题目已全部清空！（累计 ${allPool.length} 题处于 12 小时抗遗忘冷却期内，切换至【普通复习】模式可随时练习）</div>`;
+        container.innerHTML = `<div style="text-align:center;padding:30px;color:var(--correct);font-weight:700;">今日艾宾浩斯抗遗忘待复习题目已全部清空！（累计 ${allPool.length} 题均处于抗遗忘冷却期内，切换至【错误率优先】或【普通复习】模式可随时练习）</div>`;
         return;
       }
 
@@ -12985,7 +13080,8 @@ ${optionsText}
       const subjects = Object.keys(allSubjectsData);
       let renderedCards = 0;
       subjects.forEach(sub => {
-        const subAllCount = allPool.filter(q => q.subject === sub).length;
+        const subAllList = allPool.filter(q => q.subject === sub);
+        const subAllCount = subAllList.length;
         const subDueCount = duePool.filter(q => q.subject === sub).length;
         const subTargetCount = isEbMode ? subDueCount : subAllCount;
         if (subAllCount === 0) return;
@@ -13003,12 +13099,26 @@ ${optionsText}
         card.style.cssText = 'background:var(--card-bg);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;';
 
         const itemLabel = kind === 'fav' ? '收藏' : '错题';
-        const countDesc = isEbMode
-          ? `艾宾浩斯待复习 <strong style="color:var(--primary);">${subDueCount}</strong> 题 · 累计${itemLabel} ${subAllCount} 题`
-          : `累计${itemLabel} <strong style="color:var(--primary);">${subAllCount}</strong> 题 · 艾宾浩斯到期 ${subDueCount} 题`;
+        let countDesc = '';
+        if (isEbMode) {
+          countDesc = `艾宾浩斯待复习 <strong style="color:var(--primary);">${subDueCount}</strong> 题 · 累计${itemLabel} ${subAllCount} 题`;
+        } else if (isErrRateMode) {
+          let multiWrongCnt = 0;
+          let maxRate = 0;
+          subAllList.forEach(q => {
+            const m = getQuestionErrorMetrics(q);
+            if (m.wrongs >= 2) multiWrongCnt++;
+            if (m.errorRate > maxRate) maxRate = m.errorRate;
+          });
+          const maxPct = Math.round(maxRate * 100);
+          countDesc = `累计错题 <strong style="color:var(--primary);">${subAllCount}</strong> 题 · 反复错 ${multiWrongCnt} 题 · 最高错误率 ${maxPct}%`;
+        } else {
+          countDesc = `累计${itemLabel} <strong style="color:var(--primary);">${subAllCount}</strong> 题 · 艾宾浩斯到期 ${subDueCount} 题`;
+        }
 
+        const modeNameText = isEbMode ? '艾宾浩斯模式' : (isErrRateMode ? '错误率优先模式' : '普通模式');
         const progressHint = hasSess
-          ? `<div style="font-size:11px;color:var(--primary);margin-top:3px;font-weight:600;">上次练到第 ${sessIdx}/${sessTotal} 题（${isEbMode ? '艾宾浩斯模式' : '普通模式'}）</div>`
+          ? `<div style="font-size:11px;color:var(--primary);margin-top:3px;font-weight:600;">上次练到第 ${sessIdx}/${sessTotal} 题（${modeNameText}）</div>`
           : '';
 
         const btnHtml = subTargetCount === 0
@@ -13441,12 +13551,22 @@ ${optionsText}
         return;
       }
 
-      // 若按艾宾浩斯模式，优先复习最久未复习的题；若开启乱序则随机抽题
-      const ebMap = (normKind === 'fav') ? (userStore.ebbinghausFav || {}) : (userStore.ebbinghausWrong || {});
-      if (appConfig.randomShuffle) {
-        pool = [...pool].sort(() => Math.random() - 0.5);
+      // 排序策略：
+      // 1) 错误率优先：严格按错误率降序 → 累计答错次数降序 → 最近答错优先
+      // 2) 艾宾浩斯模式：优先复习距上次作答最久远的到期题
+      // 3) 普通复习：遵循乱序设置
+      if (mode === 'errorRate') {
+        pool = [...pool].sort((a, b) => {
+          const mA = getQuestionErrorMetrics(a);
+          const mB = getQuestionErrorMetrics(b);
+          if (Math.abs(mB.errorRate - mA.errorRate) > 1e-6) return mB.errorRate - mA.errorRate;
+          if (mB.wrongs !== mA.wrongs) return mB.wrongs - mA.wrongs;
+          return (mB.lastWrongAt || 0) - (mA.lastWrongAt || 0);
+        });
       } else if (mode === 'ebbinghaus') {
-        pool = [...pool].sort((a, b) => ((ebMap[getQKey(a)]?.lastReviewAt || 0) - (ebMap[getQKey(b)]?.lastReviewAt || 0)));
+        pool = [...pool].sort((a, b) => getQuestionLastPracticedAt(a, normKind) - getQuestionLastPracticedAt(b, normKind));
+      } else if (appConfig.randomShuffle) {
+        pool = [...pool].sort(() => Math.random() - 0.5);
       }
       if (batchSize > 0 && pool.length > batchSize) {
         pool = pool.slice(0, batchSize);
@@ -13459,7 +13579,7 @@ ${optionsText}
       currentWrongSessionMode = mode;
       wrongSessionRevealed = {};
       wrongSessionAnswers = {};
-      const modeSuffix = mode === 'ebbinghaus' ? '·艾宾浩斯' : '';
+      const modeSuffix = mode === 'ebbinghaus' ? '·艾宾浩斯' : (mode === 'errorRate' ? '·高错误率' : '');
       const baseLabel = normKind === 'fav' ? '收藏' : '错题';
       currentSubject = (subFilter !== 'all') ? `${subFilter}${baseLabel}${modeSuffix}` : `${baseLabel}复习${modeSuffix}`;
       activeQuestions = pool;
