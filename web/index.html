@@ -3169,7 +3169,10 @@
                 <div style="font-size:14.5px;font-weight:800;color:var(--text-main);">全部错题分科攻坚</div>
                 <div id="wrongModeDescText" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">支持切换普通复习 / 艾宾浩斯抗遗忘模式，自选题量分科练习</div>
               </div>
-              <button class="bottom-btn primary" id="btnStartAllWrongDirect" style="padding:7px 14px;font-size:12.5px;white-space:nowrap;" onclick="startWrongOrFavQuiz('all', 'all', false)">全科开始练习</button>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="bottom-btn" id="btnRestartAllWrongDirect" style="display:none;padding:7px 10px;font-size:12px;white-space:nowrap;" onclick="startWrongOrFavQuiz('all', 'all', true)">重开</button>
+                <button class="bottom-btn primary" id="btnStartAllWrongDirect" style="padding:7px 14px;font-size:12.5px;white-space:nowrap;" onclick="startWrongOrFavQuiz('all', 'all', false)">全科开始练习</button>
+              </div>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -3188,6 +3191,7 @@
                 <button type="button" class="count-pill" data-batch="30" style="padding:3px 9px;font-size:11.5px;" onclick="setWrongBatchSize('all', 30)">30题</button>
                 <button type="button" class="count-pill" data-batch="50" style="padding:3px 9px;font-size:11.5px;" onclick="setWrongBatchSize('all', 50)">50题</button>
                 <button type="button" class="count-pill" data-batch="0" style="padding:3px 9px;font-size:11.5px;" onclick="setWrongBatchSize('all', 0)">全部</button>
+                <input type="number" id="wrongCustomBatchInput" min="1" max="999" inputmode="numeric" placeholder="自定题数" style="width:74px;padding:3px 7px;border:1.5px solid var(--border);border-radius:14px;font-size:11.5px;background:var(--bg);color:var(--text-main);outline:none;text-align:center;" oninput="setWrongCustomBatchSize('all', this.value)">
               </div>
             </div>
           </div>
@@ -3200,7 +3204,10 @@
                 <div style="font-size:14.5px;font-weight:800;color:var(--text-main);">我的收藏分科攻坚</div>
                 <div id="favModeDescText" style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">按科目展示收藏题目，支持切换艾宾浩斯抗遗忘模式与自选题量</div>
               </div>
-              <button class="bottom-btn primary" id="btnStartFavDirect" style="padding:7px 14px;font-size:12.5px;white-space:nowrap;" onclick="startWrongOrFavQuiz('fav', 'all', false)">全科开始练习</button>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="bottom-btn" id="btnRestartFavDirect" style="display:none;padding:7px 10px;font-size:12px;white-space:nowrap;" onclick="startWrongOrFavQuiz('fav', 'all', true)">重开</button>
+                <button class="bottom-btn primary" id="btnStartFavDirect" style="padding:7px 14px;font-size:12.5px;white-space:nowrap;" onclick="startWrongOrFavQuiz('fav', 'all', false)">全科开始练习</button>
+              </div>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);">
               <div style="display:flex;align-items:center;gap:6px;">
@@ -3218,6 +3225,7 @@
                 <button type="button" class="count-pill" data-batch="30" style="padding:3px 9px;font-size:11.5px;" onclick="setWrongBatchSize('fav', 30)">30题</button>
                 <button type="button" class="count-pill" data-batch="50" style="padding:3px 9px;font-size:11.5px;" onclick="setWrongBatchSize('fav', 50)">50题</button>
                 <button type="button" class="count-pill" data-batch="0" style="padding:3px 9px;font-size:11.5px;" onclick="setWrongBatchSize('fav', 0)">全部</button>
+                <input type="number" id="favCustomBatchInput" min="1" max="999" inputmode="numeric" placeholder="自定题数" style="width:74px;padding:3px 7px;border:1.5px solid var(--border);border-radius:14px;font-size:11.5px;background:var(--bg);color:var(--text-main);outline:none;text-align:center;" oninput="setWrongCustomBatchSize('fav', this.value)">
               </div>
             </div>
           </div>
@@ -4002,6 +4010,11 @@
           <div class="count-pill" onclick="setModalBatch(20, this)">20题</div>
           <div class="count-pill" onclick="setModalBatch(0, this)">不限</div>
         </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+          <span style="font-size:12px;color:var(--text-muted);white-space:nowrap;">自定义题量：</span>
+          <input type="number" id="modalCustomBatchInput" min="1" max="999" inputmode="numeric" placeholder="输入1~999" style="width:110px;padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;background:var(--bg);color:var(--text-main);outline:none;" oninput="setModalCustomBatch(this.value)">
+          <span style="font-size:12px;color:var(--text-muted);">题</span>
+        </div>
       </div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;">
@@ -4121,6 +4134,7 @@
       <div class="sheet-num-grid" id="sheetNumGrid"></div>
       <button class="modal-submit-btn" id="submitPracticeBtn" style="display:none;margin-top:10px;" onclick="submitPracticeQuiz()">完成并提交练习</button>
       <button class="modal-submit-btn" id="submitExamBtn" style="display:none;margin-top:10px;" onclick="submitExamPaper()">交卷并查看解析</button>
+      <button class="bottom-btn" id="btnAbandonAndReconfig" style="display:none;width:100%;margin-top:8px;height:40px;color:#ef4444;border-color:#fca5a5;" onclick="abandonCurrentPracticeAndReconfig()">放弃本次 · 重选题量或模式</button>
     </div>
   </div>
 
@@ -9350,9 +9364,12 @@
               </div>
             </div>
           </div>
-          <div class="sub-right-btn" onclick="handleSubjectCardClick('${sub}', event)">
-            <span>${actionText}</span>
-            <span>›</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            ${(hasUnfinished || isOpened) ? `<button type="button" class="text-name-btn" style="padding:4px 8px;font-size:11.5px;color:var(--text-sub);" title="重选题量或模式" onclick="openStartQuizModal('${sub}', event)">重设</button>` : ''}
+            <div class="sub-right-btn" onclick="handleSubjectCardClick('${sub}', event)">
+              <span>${actionText}</span>
+              <span>›</span>
+            </div>
           </div>
         `;
         card.onclick = (e) => handleSubjectCardClick(sub, e);
@@ -9581,12 +9598,15 @@
       
       const batch = appConfig.defaultBatchSize !== undefined ? appConfig.defaultBatchSize : 15;
       modalSelectedBatch = batch;
+      let matchedPreset = false;
       document.querySelectorAll("#modalBatchPillsRow .count-pill").forEach(p => {
         const txt = p.textContent.trim();
-        if (batch === 0 && txt.includes("不限")) p.classList.add("active");
-        else if (batch > 0 && txt.includes(`${batch}题`)) p.classList.add("active");
+        if (batch === 0 && txt.includes("不限")) { p.classList.add("active"); matchedPreset = true; }
+        else if (batch > 0 && txt === `${batch}题`) { p.classList.add("active"); matchedPreset = true; }
         else p.classList.remove("active");
       });
+      const customInput = document.getElementById("modalCustomBatchInput");
+      if (customInput) customInput.value = (!matchedPreset && batch > 0) ? String(batch) : "";
 
       const shuffleChk = document.getElementById("modalRandomShuffle");
       if (shuffleChk) shuffleChk.checked = !!appConfig.randomShuffle;
@@ -9626,6 +9646,54 @@
       modalSelectedBatch = cnt;
       document.querySelectorAll("#modalBatchPillsRow .count-pill").forEach(p => p.classList.remove("active"));
       if (elem) elem.classList.add("active");
+      const customInput = document.getElementById("modalCustomBatchInput");
+      if (customInput) customInput.value = "";
+    }
+    function setModalCustomBatch(val) {
+      const n = parseInt(String(val || "").trim(), 10);
+      if (!isNaN(n) && n >= 1) {
+        modalSelectedBatch = Math.min(999, n);
+        document.querySelectorAll("#modalBatchPillsRow .count-pill").forEach(p => {
+          p.classList.toggle("active", p.textContent.trim() === `${modalSelectedBatch}题`);
+        });
+      }
+    }
+
+    function abandonCurrentPracticeAndReconfig() {
+      if (!confirm("确定放弃本次未完成的练习，并重新选择做题模式与题量吗？（已答过的题目记录不会丢失）")) return;
+      closeSheetDrawer();
+      stopTimer();
+      if (isWrongPracticeActive) {
+        const returnWrongTab = currentWrongSessionKind === 'fav' ? 'fav' : 'all';
+        if (currentWrongSessionKey) clearWrongSessionProgress(currentWrongSessionKey);
+        isWrongPracticeActive = false;
+        currentWrongSessionKey = null;
+        isPracticeBatchFinished = false;
+        saveUserStore();
+        closeFloatingAiDrawer();
+        document.getElementById("quizView").style.display = 'none';
+        document.getElementById("bottomTabbar").style.display = 'flex';
+        switchBottomTab('wrong');
+        switchWrongTab(returnWrongTab);
+        showToast("已放弃本次练习，请重新选择模式或题量");
+        return;
+      }
+      const subToReconfig = currentSubject;
+      if (subToReconfig && userStore.unfinishedSessions) {
+        delete userStore.unfinishedSessions[subToReconfig];
+      }
+      isPracticeBatchFinished = false;
+      saveUserStore();
+      closeFloatingAiDrawer();
+      document.getElementById("quizView").style.display = 'none';
+      document.getElementById("bottomTabbar").style.display = 'flex';
+      switchBottomTab('practice');
+      renderSubjectList();
+      if (subToReconfig && allSubjectsData[subToReconfig]) {
+        openStartQuizModal(subToReconfig);
+      } else {
+        openStartQuizModal(null);
+      }
     }
 
     function executeConfirmedStartQuiz() {
@@ -9647,12 +9715,16 @@
 
       // 如果没有指定科目（即用户在主页点击自定义，并选择“仅保存设置，暂不开始做题”）
       if (!targetSub) {
+        // 主动修改偏好设置时清理旧的未完成练习队列，避免点进科目仍被旧模式/旧大题量锁住
+        userStore.unfinishedSessions = {};
+        saveUserStore();
+        renderSubjectList();
         closeStartQuizModal();
         const modeDesc = (modalSelectedMode === 'exam') ? '做题模式 (交卷查看)' : '背题模式 (立见解析)';
         const batchDesc = modalSelectedBatch ? `${modalSelectedBatch} 题/组` : '不限题量';
         const shuffleDesc = appConfig.randomShuffle ? '开启' : '关闭';
         const preferNewDesc = appConfig.preferNew ? '开启 (未做题优先)' : '关闭 (全池随机/顺序)';
-        alert(`自定义刷题偏好已成功保存！\n\n- 默认模式：${modeDesc}\n- 单次题量：${batchDesc}\n- 优先新题：${preferNewDesc}\n- 随机乱序：${shuffleDesc}\n\n已保存至配置，随时点击科目即可按照此设置直接练习。`);
+        alert(`自定义刷题偏好已成功保存！\n\n- 默认模式：${modeDesc}\n- 单次题量：${batchDesc}\n- 优先新题：${preferNewDesc}\n- 随机乱序：${shuffleDesc}\n\n已重置未完成旧队列，随时点击科目即可立即按新设置开始练习。`);
         return;
       }
 
@@ -12355,6 +12427,8 @@ ${optionsText}
       if (practiceBtn) {
         practiceBtn.style.display = (!isExam || isExamSubmitted) ? "block" : "none";
       }
+      const abandonBtn = document.getElementById("btnAbandonAndReconfig");
+      if (abandonBtn) abandonBtn.style.display = isMockExam ? 'none' : 'block';
       document.getElementById("sheetDrawer").classList.add("open");
     }
     function closeSheetDrawer() { document.getElementById("sheetDrawer").classList.remove("open"); }
@@ -12857,15 +12931,34 @@ ${optionsText}
       renderWrongPane(kind === 'fav' ? 'fav' : 'all');
     }
 
-    function setWrongBatchSize(kind, size) {
-      const val = Number(size) || 0;
-      if (kind === 'fav') {
+    function setWrongBatchSize(kind, size, fromCustomInput = false) {
+      const val = Math.max(0, Math.min(999, Number(size) || 0));
+      const normKind = (kind === 'fav') ? 'fav' : 'all';
+      if (normKind === 'fav') {
         appConfig.favBatchSize = val;
       } else {
         appConfig.wrongBatchSize = val;
       }
+      // 切换题量后清理对应板块未完成的旧队列，避免继续被旧大题量锁住
+      if (userStore.unfinishedWrongSessions) {
+        const prefix = `${normKind}_`;
+        Object.keys(userStore.unfinishedWrongSessions).forEach(k => {
+          if (k.startsWith(prefix)) delete userStore.unfinishedWrongSessions[k];
+        });
+      }
+      if (!fromCustomInput) {
+        const inp = document.getElementById(normKind === 'fav' ? 'favCustomBatchInput' : 'wrongCustomBatchInput');
+        if (inp) inp.value = "";
+      }
       saveUserStore(true);
-      renderWrongPane(kind === 'fav' ? 'fav' : 'all');
+      renderWrongPane(normKind);
+    }
+
+    function setWrongCustomBatchSize(kind, val) {
+      const n = parseInt(String(val || "").trim(), 10);
+      if (!isNaN(n) && n >= 1) {
+        setWrongBatchSize(kind, Math.min(999, n), true);
+      }
     }
 
     let currentDoubtFilter = 'all'; // 'all' | 'pending' | 'resolved'
@@ -13020,6 +13113,10 @@ ${optionsText}
         document.querySelectorAll('#favBatchPills .count-pill').forEach(btn => {
           btn.classList.toggle('active', Number(btn.getAttribute('data-batch')) === Number(batchSize));
         });
+        const favInp = document.getElementById('favCustomBatchInput');
+        if (favInp && document.activeElement !== favInp) {
+          favInp.value = ([0, 10, 15, 20, 30, 50].includes(Number(batchSize))) ? '' : String(batchSize);
+        }
         const desc = document.getElementById('favModeDescText');
         if (desc) {
           desc.textContent = isEbMode
@@ -13033,6 +13130,10 @@ ${optionsText}
         document.querySelectorAll('#wrongBatchPills .count-pill').forEach(btn => {
           btn.classList.toggle('active', Number(btn.getAttribute('data-batch')) === Number(batchSize));
         });
+        const wrongInp = document.getElementById('wrongCustomBatchInput');
+        if (wrongInp && document.activeElement !== wrongInp) {
+          wrongInp.value = ([0, 10, 15, 20, 30, 50].includes(Number(batchSize))) ? '' : String(batchSize);
+        }
         const desc = document.getElementById('wrongModeDescText');
         if (desc) {
           if (isEbMode) {
@@ -13054,13 +13155,16 @@ ${optionsText}
       const sessPrefix = `${kind}_${mode}__`;
       const allSess = userStore.unfinishedWrongSessions && userStore.unfinishedWrongSessions[sessPrefix + 'all'];
       const topBtn = document.getElementById(kind === 'fav' ? 'btnStartFavDirect' : 'btnStartAllWrongDirect');
+      const topRestartBtn = document.getElementById(kind === 'fav' ? 'btnRestartFavDirect' : 'btnRestartAllWrongDirect');
       if (topBtn) {
         if (allSess && Array.isArray(allSess.activeQuestions) && allSess.activeQuestions.length > 0) {
           const idx = (allSess.currentQuizIndex || 0) + 1;
-          topBtn.textContent = `继续上次 (${idx}/${allSess.activeQuestions.length})`;
+          topBtn.textContent = `继续 (${idx}/${allSess.activeQuestions.length})`;
+          if (topRestartBtn) topRestartBtn.style.display = 'inline-flex';
         } else {
           const cntLabel = batchSize > 0 ? `(${Math.min(batchSize, targetPool.length)}题)` : `(${targetPool.length}题)`;
           topBtn.textContent = targetPool.length > 0 ? `全科开练 ${cntLabel}` : '暂无可练';
+          if (topRestartBtn) topRestartBtn.style.display = 'none';
         }
       }
 
@@ -13794,27 +13898,30 @@ ${optionsText}
       userStore.savedExams.forEach(exam => {
         const card = document.createElement("div");
         card.className = "exam-paper-card";
-        card.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:14px;border:1.5px solid var(--border);border-radius:12px;background:var(--card-bg);margin-bottom:10px;gap:8px;";
+        card.style.cssText = "display:flex;flex-direction:column;gap:10px;padding:14px 15px;border:1.5px solid var(--border);border-radius:12px;background:var(--card-bg);margin-bottom:10px;";
         const isDone = (exam.score !== undefined || !!exam.submitted);
         const answeredNum = exam.userAnswers ? Object.keys(exam.userAnswers).length : 0;
         const subTag = exam.subjectName || (exam.subject === 'all' ? '整体综合卷' : exam.subject || '全科模考');
         const statusDesc = isDone
-          ? `| 得分: <strong style="color:var(--primary);">${exam.score}分</strong>`
-          : (answeredNum > 0 ? `| 已答 ${answeredNum}/${exam.questionKeys.length} 题` : '| 空白待作答');
+          ? `得分: <strong style="color:var(--primary);">${exam.score}分</strong>`
+          : (answeredNum > 0 ? `已答 <strong>${answeredNum}/${exam.questionKeys.length}</strong> 题` : '空白待作答');
         card.innerHTML = `
-          <div style="flex:1;min-width:0;cursor:pointer;" onclick="startSavedExam('${exam.id}')">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-              <span class="exam-paper-title" style="font-weight:700;font-size:14px;color:var(--text-main);">${escapeHtml(exam.title)}</span>
-              <span style="font-size:11px;padding:1px 6px;border-radius:4px;background:var(--primary-light);color:var(--primary);font-weight:600;">${escapeHtml(subTag)}</span>
+          <div style="width:100%;cursor:pointer;" onclick="startSavedExam('${exam.id}')">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+              <span class="exam-paper-title" style="font-weight:700;font-size:14.5px;color:var(--text-main);line-height:1.4;word-break:break-word;">${escapeHtml(exam.title)}</span>
+              <span style="font-size:11px;padding:1px 7px;border-radius:4px;background:var(--primary-light);color:var(--primary);font-weight:600;white-space:nowrap;">${escapeHtml(subTag)}</span>
             </div>
-            <div class="exam-paper-desc" style="font-size:12px;color:var(--text-muted);">共 ${exam.questionKeys.length} 题 | 创建于 ${new Date(exam.createdAt).toLocaleDateString()} ${statusDesc}</div>
+            <div class="exam-paper-desc" style="font-size:12px;color:var(--text-muted);line-height:1.4;">共 ${exam.questionKeys.length} 题 · 创建于 ${new Date(exam.createdAt).toLocaleDateString()}</div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-            ${isDone ? `<button class="bottom-btn" style="padding:6px 10px;font-size:12px;" onclick="restartSavedExam('${exam.id}', event)">重做</button>` : ''}
-            <button class="bottom-btn primary" style="padding:6px 12px;font-size:12px;" onclick="startSavedExam('${exam.id}')">${isDone ? '查看答卷' : (answeredNum > 0 ? '继续考试' : '进入考试')}</button>
-            <button class="bottom-btn" style="padding:6px 8px;color:#ef4444;border-color:transparent;" title="删除试卷" onclick="deleteSavedExam('${exam.id}', event)">
-              <svg class="svg-icon" viewBox="0 0 24 24" style="width:15px;height:15px;"><path fill="currentColor" d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-            </button>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px dashed var(--border);">
+            <span style="font-size:12px;color:var(--text-sub);white-space:nowrap;">${statusDesc}</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              ${isDone ? `<button class="bottom-btn" style="padding:5px 10px;font-size:12px;white-space:nowrap;" onclick="restartSavedExam('${exam.id}', event)">重做</button>` : ''}
+              <button class="bottom-btn primary" style="padding:5px 12px;font-size:12px;white-space:nowrap;" onclick="startSavedExam('${exam.id}')">${isDone ? '查看答卷' : (answeredNum > 0 ? '继续考试' : '进入考试')}</button>
+              <button class="bottom-btn" style="padding:5px 8px;color:#ef4444;border-color:transparent;" title="删除试卷" onclick="deleteSavedExam('${exam.id}', event)">
+                <svg class="svg-icon" viewBox="0 0 24 24" style="width:15px;height:15px;"><path fill="currentColor" d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+              </button>
+            </div>
           </div>
         `;
         container.appendChild(card);
